@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050b18">
+<title>JARVIS</title>
+<style>
+:root{color-scheme:dark;--cyan:#43dfff;--blue:#168bff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 43%,#102b49 0%,#071426 42%,#02050c 100%);color:#e8faff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(22px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));overflow:hidden}
+header{text-align:center;letter-spacing:.32em;color:#9beeff;font-size:12px}
+header strong{display:block;font-size:28px;letter-spacing:.22em;font-weight:500;text-shadow:0 0 18px #27cfff;margin-top:7px}
+main{width:min(88vw,390px);display:flex;flex-direction:column;align-items:center;gap:26px}
+.reactor{width:min(72vw,300px);aspect-ratio:1;border-radius:50%;position:relative;display:grid;place-items:center;filter:drop-shadow(0 0 22px #168bff88)}
+.ring{position:absolute;inset:0;border:1px solid #40dfff99;border-radius:50%;box-shadow:inset 0 0 22px #168bff22,0 0 20px #168bff22}
+.ring:before,.ring:after{content:"";position:absolute;border-radius:50%;border:2px dashed #46dfff99;inset:13px;animation:spin 18s linear infinite}
+.ring:after{inset:31px;border-style:solid;border-color:#168bff99;animation:spin 12s linear infinite reverse}
+.core{width:36%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#eaffff 0%,#7deaff 13%,#168bff 38%,#06274a 70%,transparent 72%);box-shadow:0 0 22px #43dfff,0 0 60px #168bff88;animation:pulse 2.4s ease-in-out infinite}
+.tick{position:absolute;inset:5px;border-radius:50%;border:1px solid transparent;border-top-color:#b4f5ff;border-bottom-color:#b4f5ff;animation:spin 8s linear infinite}
+.status{text-align:center;color:#a5eaff;letter-spacing:.16em;font-size:13px;min-height:22px}
+button{border:1px solid #54dfff;background:linear-gradient(180deg,#123d60,#071b32);color:#eaffff;border-radius:999px;padding:15px 28px;font-size:16px;letter-spacing:.08em;box-shadow:0 0 18px #168bff55;min-width:190px}
+button:active{transform:scale(.97);background:#14517a}
+.small{font-size:12px;color:#79aabd;text-align:center;line-height:1.5;max-width:320px}
+footer{font-size:10px;letter-spacing:.18em;color:#537f96}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.09);filter:brightness(1.35)}}
+</style>
+</head>
+<body>
+<header>PERSONAL AI ASSISTANT<strong>J.A.R.V.I.S.</strong></header>
+<main>
+  <div class="reactor" aria-label="Animated blue reactor">
+    <div class="ring"></div><div class="tick"></div><div class="core"></div>
+  </div>
+  <div class="status" id="status">СИСТЕМА ГОТОВА</div>
+  <button id="mic">🎙 ГОВОРИТИ З JARVIS</button>
+  <div class="small" id="reply">Натисни кнопку та скажи «Привіт, Джарвісе».</div>
+</main>
+<footer>JARVIS • ПРОТОТИП ІНТЕРФЕЙСУ</footer>
+<script>
+const statusEl=document.getElementById('status'),reply=document.getElementById('reply'),mic=document.getElementById('mic');
+function speak(t){if(!('speechSynthesis'in window)){reply.textContent=t+' (озвучення не підтримується цим браузером)';return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='uk-UA';u.rate=.94;speechSynthesis.speak(u)}
+mic.addEventListener('click',()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){statusEl.textContent='ГОЛОСОВИЙ ВВІД НЕДОСТУПНИЙ';reply.textContent='У цьому браузері розпізнавання голосу не підтримується. Спробуй Chrome і дозволь доступ до мікрофона.';return}
+ const r=new SR();r.lang='uk-UA';r.interimResults=false;r.maxAlternatives=1;
+ statusEl.textContent='СЛУХАЮ...';reply.textContent='Говори зараз.';
+ r.onresult=e=>{const q=e.results[0][0].transcript;reply.textContent='Ти сказав: «'+q+'»';statusEl.textContent='КОМАНДУ ОТРИМАНО';let a=/привіт|джарвіс/i.test(q)?'Вітаю. Джарвіс до ваших послуг.': 'Я почув вашу команду. Мій штучний інтелект ще налаштовується.';setTimeout(()=>speak(a),250)};
+ r.onerror=e=>{statusEl.textContent='НЕ ВДАЛОСЯ ПОЧУТИ';reply.textContent='Перевір дозвіл на мікрофон та інтернет-з’єднання.'};
+ r.onend=()=>{if(statusEl.textContent==='СЛУХАЮ...')statusEl.textContent='СИСТЕМА ГОТОВА'};
+ try{r.start()}catch(e){statusEl.textContent='СИСТЕМА ГОТОВА';reply.textContent='Спробуй натиснути ще раз.'}
+});
+</script>
+</body>
+</html>
