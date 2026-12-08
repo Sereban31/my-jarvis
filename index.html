@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle, #092c50, #020713 70%);
+  color: #65dfff;
+  font-family: Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+}
+h1 { letter-spacing: 8px; text-shadow: 0 0 18px #00bfff; }
+.reactor {
+  width: 210px;
+  height: 210px;
+  border: 5px solid #36dfff;
+  border-radius: 50%;
+  box-shadow: 0 0 25px #00bfff, inset 0 0 25px #00bfff;
+  display: grid;
+  place-items: center;
+  margin: 25px;
+  animation: pulse 2s infinite alternate;
+}
+.core {
+  width: 105px;
+  height: 105px;
+  border: 4px solid #a8f5ff;
+  border-radius: 50%;
+  background: #087ca8;
+  box-shadow: 0 0 35px #00d9ff;
+}
+@keyframes pulse {
+  from { transform: scale(.96); opacity: .75; }
+  to { transform: scale(1.04); opacity: 1; }
+}
+#status { min-height: 28px; margin: 15px; }
+button {
+  background: #063d60;
+  border: 2px solid #43dcff;
+  color: white;
+  padding: 16px 25px;
+  border-radius: 30px;
+  font-size: 16px;
+  margin: 8px;
+  box-shadow: 0 0 15px #008dcc;
+}
+input {
+  width: 90%;
+  max-width: 340px;
+  padding: 13px;
+  border-radius: 20px;
+  border: 1px solid #43dcff;
+  background: #06182a;
+  color: white;
+  font-size: 16px;
+}
+</style>
+</head>
+<body>
+<h1>J.A.R.V.I.S.</h1>
+<div class="reactor"><div class="core"></div></div>
+<div id="status">СИСТЕМА ГОТОВА</div>
+
+<button onclick="speak('Вітаю! Я Джарвіс. Чим можу допомогти?')">
+ЗАПУСТИТИ JARVIS
+</button>
+
+<p>Напиши повідомлення:</p>
+<input id="message" placeholder="Привіт, Джарвісе...">
+<button onclick="sendMessage()">НАДІСЛАТИ</button>
+
+<button onclick="listen()">🎤 ГОВОРИТИ</button>
+
+<script>
+const statusText = document.getElementById("status");
+
+function speak(text) {
+  statusText.textContent = text;
+  if (!("speechSynthesis" in window)) {
+    statusText.textContent = "Озвучення не підтримується цим браузером";
+    return;
+  }
+  speechSynthesis.cancel();
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.lang = "uk-UA";
+  voice.rate = 0.95;
+  speechSynthesis.speak(voice);
+}
+
+function sendMessage() {
+  const message = document.getElementById("message").value.trim();
+  if (!message) {
+    statusText.textContent = "Напиши повідомлення";
+    return;
+  }
+  const answer = "Я почув тебе. Поки що я демонстраційний помічник і ще навчаюся відповідати на запитання.";
+  speak(answer);
+}
+
+function listen() {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) {
+    statusText.textContent = "Голосове розпізнавання не підтримується. Спробуй Chrome або введи текст.";
+    return;
+  }
+  const recognition = new Recognition();
+  recognition.lang = "uk-UA";
+  recognition.onstart = () => statusText.textContent = "СЛУХАЮ...";
+  recognition.onresult = (event) => {
+    document.getElementById("message").value =
+      event.results[0][0].transcript;
+    statusText.textContent = "Я почув: " + event.results[0][0].transcript;
+  };
+  recognition.onerror = () => statusText.textContent = "Не вдалося розпізнати голос. Спробуй ще раз.";
+  recognition.start();
+}
+</script>
+</body>
+</html>
